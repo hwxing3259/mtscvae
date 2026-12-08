@@ -1,0 +1,8 @@
+# Uniform PFC benchmark, trained on the matched 8k tier.
+name: pfc_8k_uniform
+config: mtvae/configs/pfc_8k.yaml
+runs:
+  - {seed: 22}
+  - {seed: 44}
+  - {seed: 88}
+folder: pfc_8k/s{seed}
