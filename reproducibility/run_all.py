@@ -1,5 +1,5 @@
-"""Refit the paper's seeded runs from a run list, one at a time, and check them.
-Example: ``python reproducibility/run_all.py reproducibility/pfc_full.yaml --out runs/``."""
+"""Train the paper's seeded models from a run list and check each fit.
+Example: ``python reproducibility/run_all.py reproducibility/pfc_full_lineage_balanced.yaml --out runs/``."""
 from __future__ import annotations
 
 import argparse

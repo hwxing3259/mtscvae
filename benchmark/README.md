@@ -28,4 +28,6 @@ export SNR_DATA_ROOT=~/work/scmultinode           # the folder that holds data/;
 python benchmark/score.py $MTVAE_DATA/benchmark/embeddings/HC/Ours_s0.npz       # benchmarking the seed 0 fit
 ```
 
-For the PFC sampling comparison, the uniform 8k and full-atlas benchmark bars use the original one-run fits. The lineage-balanced bars use Stage-B refits of the corresponding Stage-A snapshots. Both training sizes are scored on the same 8,000 nuclei per modality. The full-atlas uniform biological comparison has its own Stage-B refit. [PFC training recipes](../reproducibility/README.md)
+The uniform benchmark bars use the Figshare fits in `models/pfc_8k/` and `models/pfc_full/` for seeds 22, 44 and 88. The corresponding training configurations are [matched 8k](../mtvae/configs/pfc_8k.yaml) and [full atlas](../mtvae/configs/pfc.yaml).
+
+The lineage-balanced benchmark uses the Stage-A checkpoint for each training size and seed. Both sizes are scored on the same 8,000 nuclei per modality. The PFC training guide also lists the full-atlas uniform fit used for the biological analyses. [PFC training guide](../reproducibility/README.md)

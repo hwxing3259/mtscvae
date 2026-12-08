@@ -80,27 +80,26 @@ print(pfc.names, [m.x.shape for m in pfc.modalities], pfc.stages)
 
 ### Define and train the model
 
-One configuration covers both stages and the data handling. `for_example`
-returns the original one-run recipe. Any field can be overridden, or the whole configuration read from a YAML file with
-`mtvae.load_config`.
+For the four-dataset benchmark, one configuration covers both stages and data handling.
+Use `for_example` to select the settings, or read a YAML file with `mtvae.load_config`.
 
 ```python
-cfg = mtvae.PipelineConfig.for_example("pfc", seed=44, device="cuda")
-fit = mtvae.train(pfc, cfg)        # Stage A, then Stage B, in one call
+cfg = mtvae.PipelineConfig.for_example("fourds", seed=0, device="cuda")
+fit = mtvae.train(hc, cfg)        # Stage A, then Stage B, in one call
 z = fit.encode()                   # {"rna": (n_rna, 50), "atac": (n_atac, 50)}
 ```
 
 To run the same two stages from the command line, use a config from [`mtvae/configs/`](mtvae/configs):
 
 ```bash
-python -m mtvae.fit --config mtvae/configs/pfc.yaml --seed 44 \
-    --data-root $MTVAE_DATA --arm my_pfc_fit --out-root runs/
+python -m mtvae.fit --config mtvae/configs/fourds.yaml --dataset HC --seed 0 \
+    --data-root "$MTVAE_DATA" --arm fourds/HC/s0 --out-root runs/
 ```
 
 It writes one fit folder: `model.pt` (the final model, which loads on its
 own), `latents/`, `stage_a.pt`, `stage_a_latents.npz` and `run_record.json`.
 
-### Reproduce the PFC sampling comparison
+### Reproduce the PFC models
 
 The two full-atlas PFC models start from the same seed-matched Stage-A snapshot. Their Stage-B sampling is either uniform or lineage-balanced. For the seed-44 lineage-balanced tutorial fit, run from this checkout:
 
@@ -163,7 +162,7 @@ The [reproduction guide](reproducibility/) lists the seeded training recipes. Th
 
 ## Pre-trained models and datasets
 
-The original one-run models and the data and Stage-A snapshots used by the sampling comparison are available at [figshare](https://doi.org/10.6084/m9.figshare.34971253).
+The PFC training data, seed-matched Stage-A checkpoints and benchmark models are available on [Figshare](https://doi.org/10.6084/m9.figshare.34971253).
 
 ## License
 

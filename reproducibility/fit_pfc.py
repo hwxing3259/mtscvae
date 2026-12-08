@@ -1,4 +1,4 @@
-"""Refit the paper's PFC Stage B from a seed-matched Figshare Stage-A checkpoint."""
+"""Train the paper's PFC Stage B from a seed-matched Figshare Stage-A checkpoint."""
 from __future__ import annotations
 
 import argparse
@@ -78,7 +78,7 @@ def fit(root: Path, out: Path, tier: str, sampling: str, seed: int, device: str)
                 rna_meta = rna_meta.iloc[tiers["perm_rna"][:data["rna"].n_cells]]
         weights = lineage_weights(data, latents, rna_meta)
 
-    # The paper refits reseeded immediately before constructing the SDE.
+    # Initialize the SDE directly from the fit seed.
     torch.manual_seed(seed)
     sde = SDESampler(latent_dim=meta["latent_dim"], **cfg.sde_geometry).to(device)
     hp = dict(cfg.dynamics, seed=seed, device=device)
