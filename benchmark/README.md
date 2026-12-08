@@ -1,7 +1,7 @@
 # Benchmark
 
 This folder holds the scorer of the paper's seven benchmark metrics and the two notebooks that
-reproduce Fig 2 and Fig 3 from pre-computed numbers. The embeddings, the scores and the figure data
+reproduce the original uniform Figshare figures from pre-computed numbers. The embeddings, the scores and the figure data
 are in the [Figshare](https://doi.org/10.6084/m9.figshare.34971253) 
 
 **Example: scoring HC embeddings.** The folder names are an example; any location works.
@@ -28,3 +28,4 @@ export SNR_DATA_ROOT=~/work/scmultinode           # the folder that holds data/;
 python benchmark/score.py $MTVAE_DATA/benchmark/embeddings/HC/Ours_s0.npz       # benchmarking the seed 0 fit
 ```
 
+For the PFC sampling comparison, the uniform 8k and full-atlas benchmark bars use the original one-run fits. The lineage-balanced bars use Stage-B refits of the corresponding Stage-A snapshots. Both training sizes are scored on the same 8,000 nuclei per modality. The full-atlas uniform biological comparison has its own Stage-B refit. [PFC training recipes](../reproducibility/README.md)

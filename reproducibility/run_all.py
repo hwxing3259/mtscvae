@@ -22,7 +22,7 @@ log = logging.getLogger("run_all")
 
 
 def fit_argv(spec: Dict[str, Any], run: Dict[str, Any], root: Path, out: Path) -> List[str]:
-    """Command line of ``mtvae.fit`` for one run.
+    """Build the training command for one entry in a run list.
 
     Parameters
     ----------
@@ -40,6 +40,10 @@ def fit_argv(spec: Dict[str, Any], run: Dict[str, Any], root: Path, out: Path) -
     list of str
     """
     folder = spec["folder"].format(**run)
+    if "sampling" in spec:
+        return [sys.executable, str(HERE / "fit_pfc.py"), "--sampling", spec["sampling"],
+                "--tier", spec["tier"], "--seed", str(run["seed"]),
+                "--data-root", str(root), "--out", str(out / folder)]
     argv = [sys.executable, "-m", "mtvae.fit", "--config", str(REPO / spec["config"]),
             "--seed", str(run["seed"]), "--data-root", str(root),
             "--arm", folder, "--out-root", str(out)]
@@ -94,7 +98,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return 1
         if a.no_compare:
             continue
-        res = cmp.compare(out / folder, root / "models" / folder)
+        reference = root / "models" / folder
+        if "sampling" in spec and not cmp.model_file(reference).is_file():
+            log.info("%s: fit saved. No reference model at %s for comparison.", folder, reference)
+            continue
+        res = cmp.compare(out / folder, reference)
         verdicts[folder] = {"verdict": res["verdict"], **res["summary"]}
         log.info("%s: %s (%d/%d identical, max|d| %.3e)", folder, res["verdict"],
                  res["summary"]["n_identical"], res["summary"]["n_compared"],

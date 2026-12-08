@@ -1,0 +1,8 @@
+name: pfc_full_uniform
+tier: full
+sampling: uniform
+runs:
+  - {seed: 22}
+  - {seed: 44}
+  - {seed: 88}
+folder: pfc_full_uniform/s{seed}

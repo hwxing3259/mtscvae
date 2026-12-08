@@ -1,0 +1,8 @@
+name: pfc_8k_lineage_balanced
+tier: 8k
+sampling: lineage-balanced
+runs:
+  - {seed: 22}
+  - {seed: 44}
+  - {seed: 88}
+folder: pfc_8k_lineage_balanced/s{seed}

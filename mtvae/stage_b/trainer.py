@@ -144,6 +144,7 @@ def train_sde_coadapt(
     device: str = "cpu",
     log_every: int = 50,
     target_clip: Optional[Dict[str, float]] = None,
+    draw_weights_by_mod: Optional[Dict[str, np.ndarray]] = None,
 ) -> Dict[str, list]:
     """Train the SDE while the encoder and decoders co-adapt.
 
@@ -235,6 +236,9 @@ def train_sde_coadapt(
         the clip the encoder was trained on; a tighter target clip is applied
         per batch here (exact, since ``clip(clip(x, a), b) == clip(x, b)`` for
         ``b <= a``).
+    draw_weights_by_mod : dict of str to numpy.ndarray, optional
+        Per-cell weights for sampling with replacement within each training
+        stage and modality. Omit to use the original uniform draws.
 
     Returns
     -------
@@ -296,6 +300,18 @@ def train_sde_coadapt(
                      for s in range(n_stages)} for m in mods}
     stage_norm_t = torch.as_tensor(stage_norm, dtype=torch.float32, device=device)
 
+    stage_p = {}
+    if draw_weights_by_mod is not None:
+        for m in mods:
+            w = np.asarray(draw_weights_by_mod[m], dtype=np.float64)
+            if w.shape != t_idx_by_mod[m].shape or np.any(w < 0) or not np.isfinite(w).all():
+                raise ValueError(f"{m}: expected one finite nonnegative draw weight per cell")
+            for stage, pool in stage_idx[m].items():
+                mass = w[pool].sum()
+                if mass <= 0:
+                    raise ValueError(f"{m} stage {stage}: no positive training weight")
+                stage_p[m, stage] = w[pool] / mass
+
     # Initial decoder weights, the reference of L_prox.
     ref_decoders = {m: [p.detach().clone() for p in decoders[m].parameters()]
                     for m in mods}
@@ -338,11 +354,13 @@ def train_sde_coadapt(
                     "unidentifiable control; expect and check for collapse.")
 
     def _draw(mod: str, s: int, n: int) -> np.ndarray:
-        """Draw ``min(n, pool size)`` training cells of stage ``s``.
+        """Draw training cells from one modality at stage ``s``.
 
-        Sampling is with replacement only when the pool is smaller than ``n``.
+        Weighted draws use replacement. Uniform draws keep the original pool-size rule.
         """
         pool = stage_idx[mod][s]
+        if stage_p:
+            return rng.choice(pool, size=n, replace=True, p=stage_p[mod, s])
         return rng.choice(pool, size=min(n, len(pool)), replace=len(pool) < n)
 
     # Where the feature matrices live decides where the per-draw gather

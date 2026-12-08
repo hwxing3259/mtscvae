@@ -1,0 +1,8 @@
+name: pfc_full_lineage_balanced
+tier: full
+sampling: lineage-balanced
+runs:
+  - {seed: 22}
+  - {seed: 44}
+  - {seed: 88}
+folder: pfc_full_lineage_balanced/s{seed}
