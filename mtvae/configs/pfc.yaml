@@ -1,4 +1,4 @@
-# PFC full-atlas base training configuration -- every knob, example='pfc'.
+# PFC full-atlas fits (paper Fig 3; Stage A of the PFC Stage-B fits) -- every knob, example='pfc'.
 #
 # Generated from PipelineConfig, so the values are what would run. The
 # example's recipe alone is written by:

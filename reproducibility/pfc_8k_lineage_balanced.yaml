@@ -1,3 +1,4 @@
+# PFC matched 8k, Stage B rerun from models/pfc_8k/s<seed> with lineage-balanced draws (benchmark).
 name: pfc_8k_lineage_balanced
 tier: 8k
 sampling: lineage-balanced

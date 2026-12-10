@@ -1,3 +1,4 @@
+# PFC full atlas, Stage B rerun from models/pfc_full/s<seed> with uniform draws.
 name: pfc_full_uniform
 tier: full
 sampling: uniform

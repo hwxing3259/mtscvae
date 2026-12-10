@@ -1,3 +1,4 @@
+# PFC full atlas, Stage B rerun from models/pfc_full/s<seed> with lineage-balanced draws (the tutorial uses seed 44).
 name: pfc_full_lineage_balanced
 tier: full
 sampling: lineage-balanced

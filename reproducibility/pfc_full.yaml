@@ -1,0 +1,10 @@
+# PFC full-atlas fits, uniform sampling (paper Fig 3; Stage A of the PFC Stage-B run lists): seeds 22, 44, 88.
+# Each run is `python -m mtvae.fit --config <config> --seed <s>`; it writes the fit
+# folder models/pfc_full/s<seed> of the figshare item.
+name: pfc_full
+config: mtvae/configs/pfc.yaml
+runs:
+  - {seed: 22}
+  - {seed: 44}
+  - {seed: 88}
+folder: pfc_full/s{seed}
