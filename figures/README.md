@@ -9,5 +9,4 @@ python figures/draw.py --out ~/work/paper_figures
 ```
 
 Each folder holds the scripts for the Figshare folder of the same name; `lineage_balanced/` and
-`uniform/` are the two PFC Stage-B samplings. `draw.py` checks the outputs against
-[`paper_md5.csv`](paper_md5.csv) (rendered with matplotlib 3.11.1).
+`uniform/` are the two PFC Stage-B samplings.

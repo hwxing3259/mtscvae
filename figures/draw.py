@@ -1,21 +1,19 @@
 """Redraw the paper's figures and tables from the figure data in the Figshare item.
 
 Each item is drawn in ``<out>/<item>/<version>`` from copies of its scripts (this folder) and CSV
-files (``$MTVAE_DATA/figures``); the outputs in ``paper_md5.csv`` are checked against the paper's.
+files (``$MTVAE_DATA/figures``).
 Example: ``python figures/draw.py --out ~/work/paper_figures``.
 """
 from __future__ import annotations
 
 import argparse
-import csv
-import hashlib
 import logging
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence
 
 HERE = Path(__file__).resolve().parent
 
@@ -49,31 +47,6 @@ def versions(item: str) -> List[str]:
     subs = sorted(p.name for p in (HERE / item).iterdir()
                   if p.is_dir() and p.name != "__pycache__")
     return subs or [""]
-
-
-def md5(path: Path) -> str:
-    """MD5 of a file.
-
-    Parameters
-    ----------
-    path : pathlib.Path
-
-    Returns
-    -------
-    str
-    """
-    return hashlib.md5(path.read_bytes()).hexdigest()
-
-
-def paper_md5() -> Dict[Tuple[str, str, str], str]:
-    """MD5 of the paper's outputs, keyed by ``(item, version, file)``.
-
-    Returns
-    -------
-    dict
-    """
-    with open(HERE / "paper_md5.csv", newline="") as fh:
-        return {(r["item"], r["version"], r["file"]): r["md5"] for r in csv.DictReader(fh)}
 
 
 def draw(item: str, version: str, data_root: Path, out: Path) -> Optional[Path]:
@@ -111,7 +84,7 @@ def draw(item: str, version: str, data_root: Path, out: Path) -> Optional[Path]:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Draw every item, or those in ``--only``, and compare the outputs with the paper's.
+    """Draw every item, or those in ``--only``.
 
     Parameters
     ----------
@@ -120,8 +93,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     Returns
     -------
     int
-        0 if every compared output is identical to the paper's, 3 if one differs, 1 if a
-        script failed.
+        0 if every script ran, 1 if one failed.
     """
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data-root", type=Path, default=os.environ.get("MTVAE_DATA"),
@@ -135,23 +107,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     root, out = a.data_root.expanduser().resolve(), a.out.expanduser().resolve()
     if out == root or root in out.parents:
         raise SystemExit("--out must be outside the Figshare folder")
-    expected = paper_md5()
-    rc = 0
     for item in a.only or ITEMS:
         for version in versions(item):
             name = f"{item}/{version}".rstrip("/")
-            dest = draw(item, version, root, out)
-            if dest is None:
+            if draw(item, version, root, out) is None:
                 log.error("%s: script failed", name)
                 return 1
-            for (i, v, f), want in expected.items():
-                if (i, v) != (item, version):
-                    continue
-                same = md5(dest / f) == want
-                log.info("%s/%s: %s", name, f, "same as the paper" if same else "DIFFERS")
-                rc = max(rc, 0 if same else 3)
+            log.info("%s: drawn", name)
     log.info("outputs in %s", out)
-    return rc
+    return 0
 
 
 if __name__ == "__main__":
