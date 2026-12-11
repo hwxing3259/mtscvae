@@ -1,10 +1,7 @@
 # Benchmark
 
-This folder holds the scorer of the paper's seven benchmark metrics and the two notebooks that
-reproduce Fig 2 and Fig 3 from pre-computed numbers. The embeddings, the scores and the figure data
-are in the [Figshare](https://doi.org/10.6084/m9.figshare.34971253). Their PFC fits are the uniform
-`models/pfc_8k` and `models/pfc_full`; the lineage-balanced fits are trained as in
-[`reproducibility/`](../reproducibility).
+This folder holds the scorer of the paper's seven benchmark metrics. The embeddings and the scores
+are in the [Figshare](https://doi.org/10.6084/m9.figshare.34971253).
 
 **Example: scoring HC embeddings.** The folder names are an example; any location works.
 Put this repository, our figshare item and scMultiNODE's processed data

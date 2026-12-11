@@ -99,7 +99,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if a.no_compare:
             continue
         reference = root / "models" / folder
-        if "sampling" in spec and not cmp.model_file(reference).is_file():
+        if not cmp.model_file(reference).is_file():
             log.info("%s: fit saved. No reference model at %s for comparison.", folder, reference)
             continue
         res = cmp.compare(out / folder, reference)

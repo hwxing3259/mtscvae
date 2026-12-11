@@ -1,5 +1,18 @@
-"""Fig 2 regrouped by endpoint (``benchmark_dotplot``), drawn strictly from ``grid_values.csv``.
-Rendered with matplotlib 3.11.1."""
+"""Dot plot of the seven benchmark metrics, one panel per metric.
+
+Reads ``grid_values.csv`` (columns ``dataset``, ``family``, ``metric``, ``method``, ``value``)
+from this folder and writes ``benchmark_dotplot.svg`` and ``.png`` next to this script.
+
+Within a panel each method is one column and each dataset one dot, coloured and shaped by
+dataset and offset in a fixed order. Our column is shaded. The CSV row order fixes the panel,
+method and dataset orders. An empty ``value`` is not scored and is named in its panel (DR
+``rna_rare_sil``, whose three rarest RNA types hold 1, 1 and 2 cells). Before writing, every
+dot is read back from the axes and compared with the CSV; any difference stops the script.
+
+Run from any directory (numpy, pandas, matplotlib; rendered with matplotlib 3.11.1)::
+
+    python plot_benchmark_dotplot.py
+"""
 from __future__ import annotations
 
 import logging
@@ -26,8 +39,7 @@ METRIC_TITLES = {
     "lta_time": "LTA: time", "lta_type": "LTA: cell type",
     "rna_rare_sil": "RNA rare silhouette", "atac_rare_sil": "ATAC rare silhouette",
 }
-#: Dataset colour and marker. The colours pass the categorical palette check with colour-blind
-#: separation in the 6-8 band, which needs a second cue: the marker shape and the fixed offset.
+#: Dataset colour and marker. Marker shape and the fixed offset are a second cue beyond colour.
 DATASET_STYLE = {
     "HC": ("#3b7dc4", "o"), "HO": ("#e07b28", "s"), "DR": ("#1c9a6a", "D"),
     "MN": ("#8e5cc4", "^"), "PFC": ("#e04f8c", "v"),
@@ -138,8 +150,7 @@ def figure(out_dir: Path) -> None:
     Parameters
     ----------
     out_dir : pathlib.Path
-        Folder the figure is written to. ``HERE`` is read at call time, so a caller can point
-        the module at another folder holding ``grid_values.csv``.
+        Folder the figure is written to.
     """
     df = pd.read_csv(HERE / "grid_values.csv")
     metrics, methods, datasets = (list(dict.fromkeys(df[c])) for c in

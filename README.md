@@ -24,7 +24,8 @@ Paper: *link to be added*.  Data and trained models: [figshare](https://doi.org/
 | [`mtvae/`](mtvae) | Python implementation of the method  |
 | [`reproducibility/`](reproducibility) | reproduce the models fitted in the paper |
 | [`tutorials/`](tutorials) | `pfc_seed44.ipynb`: using the PFC data as an example, load the lineage-balanced PFC model, encode, latent UMAP, predicted gene trajectories |
-| [`benchmark/`](benchmark) | reproducing the seven benchmark metrics and figures from pre-computed results |
+| [`benchmark/`](benchmark) | reproducing the seven benchmark metrics from pre-computed results |
+| [`figures/`](figures) | reproducing the paper's figures and tables from pre-computed results |
 | [`tests/`](tests) | CPU smoke test |
 
 ## System requirements
@@ -67,7 +68,7 @@ pip install -e ".[tutorial]"
 ### Load relevant datasets
 
 Every example reads the figshare layout (`data/`, `models/`, `benchmark/`,
-`figures/`; see the figshare README) from `$MTVAE_DATA`, the folder it is unpacked to.
+`figures/`) from `$MTVAE_DATA`, the folder it is unpacked to.
 
 ```python
 import mtvae
@@ -109,7 +110,7 @@ or lineage-balanced sampling; see [`reproducibility/`](reproducibility).
 ```python
 from collections import OrderedDict
 
-model = mtvae.load_model(mtvae.model_dir("pfc", seed=44))
+model = mtvae.load_model(mtvae.model_dir("pfc", seed=44))   # the lineage-balanced fit
 z = model.encode(pfc)                                     # latents of every nucleus
 astro = z["rna"][(pfc["rna"].stage == 0)][:300]           # some Gestation nuclei
 traj = model.rollout(OrderedDict(cohort=astro), n_rollouts=5,
@@ -118,7 +119,7 @@ expr = traj["cohort"].per_stage                           # 6 stages x 5,000 gen
 ```
 
 [`tutorials/pfc_seed44.ipynb`](tutorials/pfc_seed44.ipynb) does this end to end with the
-lineage-balanced fit (train it first, see [`reproducibility/`](reproducibility)):
+lineage-balanced fit:
 the latent UMAP of both modalities and the predicted maturation of eight
 astrocyte markers, checked against the paper's numbers.
 
@@ -149,7 +150,7 @@ matrix itself to save compute and improve robustness; the pipeline builds the ne
 * the two decoders.
 
 ## Reproducing the numerical examples in the paper
-[`reproducibility/`](reproducibility) reproduce all fitted models reported in the paper. Figures and benchmarking results can be reproduced by scripts in [`tutorials`](tutorials) and [`benchmark/`](benchmark). 
+[`reproducibility/`](reproducibility) reproduce all fitted models reported in the paper. Figures and benchmarking results can be reproduced by scripts in [`figures/`](figures) and [`benchmark/`](benchmark). 
 
 
 ## Pre-trained models and datasets

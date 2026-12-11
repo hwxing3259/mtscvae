@@ -1,6 +1,6 @@
 # PFC matched-size benchmark fits, uniform sampling (paper Fig 2, PFC column): 8,000 nuclei per
 # modality, seeds 22, 44 and 88. Each run is `python -m mtvae.fit --config <config>
-# --seed <s>`; it writes the fit folder models/pfc_8k/s<seed> of the figshare item.
+# --seed <s>`; it writes the fit folder models/pfc_8k/s<seed> of version 1 of the figshare item.
 name: pfc_8k
 config: mtvae/configs/pfc_8k.yaml
 runs:

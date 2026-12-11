@@ -160,7 +160,7 @@ def load_model(model_dir: Path | str, *, device: str = "cpu") -> Model:
     Parameters
     ----------
     model_dir : path-like
-        A fit folder (e.g. ``<data_root>/models/pfc_full/s44``) or ``model.pt``.
+        A fit folder (e.g. ``<data_root>/models/pfc_full_lineage_balanced/s44``) or ``model.pt``.
     device : str, optional
 
     Returns
@@ -194,16 +194,19 @@ def load_model(model_dir: Path | str, *, device: str = "cpu") -> Model:
 
 
 def model_dir(example: str, seed: int, root: Optional[Path | str] = None, *,
-              dataset: Optional[str] = None) -> Path:
+              dataset: Optional[str] = None, sampling: str = "lineage_balanced") -> Path:
     """Path of one released fit.
 
     Parameters
     ----------
     example : {"pfc", "fourds"}
     seed : int
+        The Figshare item holds the PFC fits of seed 44 only.
     root : path-like, optional
     dataset : str, optional
         Four-dataset label.
+    sampling : {"lineage_balanced", "uniform"}, optional
+        Stage-B sampling of a PFC fit.
 
     Returns
     -------
@@ -211,7 +214,7 @@ def model_dir(example: str, seed: int, root: Optional[Path | str] = None, *,
     """
     r = data_root(root)
     if example == "pfc":
-        return r / "models" / "pfc_full" / f"s{seed}"
+        return r / "models" / f"pfc_full_{sampling}" / f"s{seed}"
     return r / "models" / "fourds" / str(dataset) / f"s{seed}"
 
 

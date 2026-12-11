@@ -1,46 +1,23 @@
-"""PFC held-out-donor figure, drawn strictly from the CSV files next to this script.
-Rendered with matplotlib 3.11.1."""
+"""Eight astrocyte marker genes across six stages: the panels of ``plot_astro_markers.py``.
+
+:func:`draw_panels` draws four genes per row (immature programme, then mature programme) onto a
+given 2 x 4 axes array. Blue is the model on training libraries and red on held-out libraries.
+Solid is astrocytes (mean over seeds, band +-1 s.e.m. across seeds), dashed is the non-astrocyte
+control through the same pipeline, dotted is the observed astrocyte curve. The table rows fix
+every order: genes and programmes by first appearance, stages by ``stage_idx``, seeds sorted.
+Drawing stops if a gene's observed curve differs across seeds.
+"""
 from __future__ import annotations
 
-import argparse
-import logging
-from pathlib import Path
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, List, Tuple
 
-import matplotlib
+import numpy as np
+import pandas as pd
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-
-HERE = Path(__file__).resolve().parent
-logger = logging.getLogger(__name__)
-
-#: Styling only. The rc settings of the PFC example notebook.
+#: Matplotlib rc settings.
 RC = {"figure.dpi": 110, "savefig.bbox": "tight", "font.size": 9, "axes.titlesize": 10}
 STYLE = {"train": ("#1b6ca8", "train"), "heldout": ("#c0392b", "held-out")}
 ARROW = {"down": "↓", "up": "↑"}
-#: Row 1 (immature) fails its lineage-blind null and is context only; row 2
-#: (mature) is the claim. The two rows are never pooled.
-ROW_NOTE = "row 1 (immature) is context only; row 2 (mature) is the claim"
-
-
-def load(here: Path = HERE) -> Dict[str, pd.DataFrame]:
-    """Read the two CSVs.
-
-    Parameters
-    ----------
-    here : pathlib.Path, optional
-        Folder holding them.
-
-    Returns
-    -------
-    dict of str to pandas.DataFrame
-        Keyed ``panels`` and ``margins``.
-    """
-    return {"panels": pd.read_csv(here / "pfc_astro_panels.csv"),
-            "margins": pd.read_csv(here / "pfc_astro_margins.csv")}
 
 
 def layout(panels: pd.DataFrame) -> Tuple[List[Tuple[str, List[str], str]], List[str], List[int]]:
@@ -68,7 +45,8 @@ def layout(panels: pd.DataFrame) -> Tuple[List[Tuple[str, List[str], str]], List
     return rows, stages, seeds
 
 
-def curves(panels: pd.DataFrame, gene: str, regime: str) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+def curves(panels: pd.DataFrame, gene: str,
+           regime: str) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Stack one gene's per-seed curves for one regime.
 
     Parameters
@@ -78,7 +56,7 @@ def curves(panels: pd.DataFrame, gene: str, regime: str) -> Tuple[np.ndarray, np
     gene : str
         Gene symbol.
     regime : {"train", "heldout"}
-        Training donors or withheld donors.
+        Training libraries or held-out libraries.
 
     Returns
     -------
@@ -102,7 +80,7 @@ def curves(panels: pd.DataFrame, gene: str, regime: str) -> Tuple[np.ndarray, np
 
 
 def draw_panels(axes: np.ndarray, data: Dict[str, pd.DataFrame],
-                letters: str = "") -> Tuple[list, List[str]]:
+                letters: str) -> Tuple[list, List[str]]:
     """Draw the eight gene panels onto a 2 x 4 axes array.
 
     Parameters
@@ -110,10 +88,9 @@ def draw_panels(axes: np.ndarray, data: Dict[str, pd.DataFrame],
     axes : numpy.ndarray
         ``(2, 4)`` axes, rows sharing x.
     data : dict of str to pandas.DataFrame
-        Output of :func:`load`.
-    letters : str, optional
-        One panel letter per row, printed on the row's first panel; none in the
-        standalone figure.
+        ``panels``: the panel rows, with the columns of ``pfc_astro_panels.csv``.
+    letters : str
+        One panel letter per row, printed on the row's first panel.
 
     Returns
     -------
@@ -152,80 +129,3 @@ def draw_panels(axes: np.ndarray, data: Dict[str, pd.DataFrame],
         axes[row, 0].text(-0.02, 1.02, f"({letter})", transform=axes[row, 0].transAxes,
                           fontsize=13, fontweight="bold", va="bottom", ha="left")
     return axes[1, 0].get_legend_handles_labels()
-
-
-def titles(data: Dict[str, pd.DataFrame]) -> Tuple[str, str]:
-    """The headline (seeds and rising margins) and the band note.
-
-    Parameters
-    ----------
-    data : dict of str to pandas.DataFrame
-        Output of :func:`load`.
-
-    Returns
-    -------
-    tuple of str
-        ``(headline, note)``.
-    """
-    _, _, seeds = layout(data["panels"])
-    m = data["margins"]
-    rise = m[m["quantity"] == "rising_margin"]
-    mt = rise[rise["regime"] == "train"]["value"]
-    mh = rise[rise["regime"] == "heldout"]["value"]
-    headline = (f"astrocyte maturation, mean of seeds {', '.join(map(str, seeds))}"
-                f"     rising margin  train {mt.mean():+.3f} ± {mt.std(ddof=1):.3f}"
-                f"   held-out {mh.mean():+.3f} ± {mh.std(ddof=1):.3f}")
-    note = (f"band = ±1 s.e.m. across the {len(seeds)} seeds (sd/√{len(seeds)}), "
-            f"not across cells; margins above are ± sd   |   {ROW_NOTE}")
-    return headline, note
-
-
-def astro_figure(out_dir: Path, data: Dict[str, pd.DataFrame]) -> None:
-    """Draw and write the standalone 2 x 4 figure.
-
-    Parameters
-    ----------
-    out_dir : pathlib.Path
-        Destination folder.
-    data : dict of str to pandas.DataFrame
-        Output of :func:`load`.
-    """
-    with plt.rc_context(RC):
-        fig, axes = plt.subplots(2, 4, figsize=(14.5, 7.0), sharex=True)
-        h, l = draw_panels(axes, data)
-        headline, note = titles(data)
-        fig.suptitle(headline, y=0.995)
-        fig.text(0.5, 0.945, note, ha="center", fontsize=8, color="0.35")
-        fig.legend(h, l, loc="lower center", ncol=5, fontsize=8, frameon=False,
-                   bbox_to_anchor=(0.5, -0.01))
-        fig.tight_layout(rect=(0, 0.04, 1, 0.925))
-        out_dir.mkdir(parents=True, exist_ok=True)
-        for ext in ("svg", "png"):
-            fig.savefig(out_dir / f"pfc_astro_maturation.{ext}", dpi=300, format=ext)
-            logger.info("wrote %s", out_dir / f"pfc_astro_maturation.{ext}")
-        plt.close(fig)
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    """Draw the figure.
-
-    Parameters
-    ----------
-    argv : sequence of str, optional
-        Command-line arguments.
-
-    Returns
-    -------
-    int
-        Exit code.
-    """
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--out-dir", type=Path, default=HERE)
-    args = parser.parse_args(argv)
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    astro_figure(args.out_dir, load())
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

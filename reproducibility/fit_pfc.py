@@ -24,13 +24,39 @@ from mtvae.stage_b.merged_loader import load_stage_a_encoder_merged
 from mtvae.stage_b.trainer import train_sde_coadapt
 
 
+def stage_a_dir(root: Path, tier: str, seed: int) -> Path:
+    """Folder of the Stage A of one tier and seed.
+
+    ``models/pfc_full_uniform/s<seed>``, else ``models/pfc_<tier>/s<seed>`` (version 1 of the
+    Figshare item).
+
+    Parameters
+    ----------
+    root : Path
+        Unpacked Figshare root.
+    tier : {"full", "8k"}
+    seed : int
+
+    Returns
+    -------
+    Path
+    """
+    folders = [root / "models" / f"pfc_{tier}" / f"s{seed}"]
+    if tier == "full":
+        folders.insert(0, root / "models" / "pfc_full_uniform" / f"s{seed}")
+    for folder in folders:
+        if (folder / "stage_a.pt").is_file():
+            return folder
+    raise FileNotFoundError(f"no Stage A in {' or '.join(map(str, folders))}")
+
+
 def fit(root: Path, out: Path, tier: str, sampling: str, seed: int, device: str) -> None:
     """Train and save one PFC fit in the layout consumed by mtvae.load_model.
 
     Parameters
     ----------
     root : Path
-        Unpacked Figshare root with data/pfc and models/pfc_{full,8k}/s<seed>.
+        Unpacked Figshare root with data/pfc and the Stage A (see :func:`stage_a_dir`).
     out : Path
         New destination directory for the completed model.
     tier : {"full", "8k"}
@@ -44,7 +70,7 @@ def fit(root: Path, out: Path, tier: str, sampling: str, seed: int, device: str)
     """
     if out.exists():
         raise FileExistsError(f"Fit destination already exists: {out}")
-    base = root / "models" / f"pfc_{tier}" / f"s{seed}"
+    base = stage_a_dir(root, tier, seed)
     config_name = "pfc" if tier == "full" else "pfc_8k"
     cfg = load_config(REPO / "mtvae" / "configs" / f"{config_name}.yaml")
     encoder, decoders, meta = load_stage_a_encoder_merged(base / "stage_a.pt", device=device)
